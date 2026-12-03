@@ -117,8 +117,23 @@ def analyze_with_ai(title: str, description: str) -> dict:
         probable_cause = analysis.get("probable_cause")
         recommendations = analysis.get("recommendations")
 
-        if not isinstance(category, str) or not category.strip():
+        valid_categories = {
+            "Database",
+            "Memory",
+            "Network",
+            "Authentication",
+            "Application",
+            "Unknown",
+        }
+
+        if not isinstance(category, str):
             raise ValueError("Invalid category")
+
+        category = category.strip()
+
+        if category not in valid_categories:
+            raise ValueError(f"Unsupported AI category: {category}")
+
 
         if not isinstance(probable_cause, str) or not probable_cause.strip():
             raise ValueError("Invalid probable cause")
@@ -137,7 +152,7 @@ def analyze_with_ai(title: str, description: str) -> dict:
         rule_category = fallback["category"]
 
         if (
-            rule_category != "Unknwon"
+            rule_category != "Unknown"
             and ai_category.casefold() != rule_category.casefold()
         ):
             logger.warning(
